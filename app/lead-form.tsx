@@ -1,48 +1,42 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { postLead, saveLead } from './config'
 
-const ENDPOINT = process.env.NEXT_PUBLIC_LEAD_ENDPOINT
-const REDIRECT = process.env.NEXT_PUBLIC_REDIRECT_URL
+/* Máscara de telefone BR: (00) 00000-0000, aceitando fixo (00) 0000-0000.
+   Autopreenchimento com +55 na frente perde o código do país. */
+function formatPhone(value: string) {
+  let digits = value.replace(/\D/g, '')
+  if (digits.length > 11 && digits.startsWith('55')) digits = digits.slice(2)
+  digits = digits.slice(0, 11)
+  const len = digits.length
+  if (len === 0) return ''
+  if (len <= 2) return `(${digits}`
+  if (len <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+  if (len <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+}
 
-export default function LeadForm({ variant, aulaData }: { variant: 1 | 2; aulaData: string }) {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
+export default function LeadForm({ variant }: { variant: 1 | 2 }) {
+  const router = useRouter()
+  const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle')
+  const [whatsapp, setWhatsapp] = useState('')
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
-    const data = Object.fromEntries(new FormData(form).entries())
+    const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>
+    const lead = { nome: data.nome, email: data.email, whatsapp: data.whatsapp, variante: `h${variant}` }
 
     setStatus('sending')
     try {
-      if (ENDPOINT) {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...data, origem: 'captura-vde-enap', variante: `h${variant}` }),
-        })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      }
-      setStatus('ok')
-      if (REDIRECT) window.location.href = REDIRECT
+      await postLead({ etapa: 'cadastro', ...lead })
+      saveLead(lead)
+      router.push('/pesquisa')
     } catch {
       setStatus('error')
     }
-  }
-
-  if (status === 'ok') {
-    return (
-      <div className="form-success">
-        <span className="ok">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-        </span>
-        <h4>Inscrição confirmada!</h4>
-        <p>
-          Fica de olho no seu WhatsApp e no seu e-mail: o link da aula do dia{' '}
-          {aulaData} e o raio-x do ENAP vão chegar por lá.
-        </p>
-      </div>
-    )
   }
 
   return (
@@ -53,7 +47,25 @@ export default function LeadForm({ variant, aulaData }: { variant: 1 | 2; aulaDa
       </div>
       <div className="field">
         <label htmlFor="whatsapp">Número (WhatsApp)</label>
-        <input id="whatsapp" type="tel" name="whatsapp" placeholder="(00) 00000-0000" required autoComplete="tel" inputMode="tel" />
+        <input
+          id="whatsapp"
+          type="tel"
+          name="whatsapp"
+          placeholder="(00) 00000-0000"
+          required
+          autoComplete="tel"
+          inputMode="tel"
+          pattern="\(\d{2}\) \d{4,5}-\d{4}"
+          title="Digite o número com DDD: (00) 00000-0000"
+          value={whatsapp}
+          onChange={(e) => {
+            e.target.setCustomValidity('')
+            setWhatsapp(formatPhone(e.target.value))
+          }}
+          onInvalid={(e) =>
+            e.currentTarget.setCustomValidity('Digite o número completo com DDD: (00) 00000-0000')
+          }
+        />
       </div>
       <div className="field">
         <label htmlFor="email">E-mail</label>

@@ -2,11 +2,7 @@ import Image from 'next/image'
 import Fx from './fx'
 import Faq from './faq'
 import LeadForm from './lead-form'
-
-/* =========================================================
-   AULA: data e horário (deixe hora vazia para esconder)
-   ========================================================= */
-const AULA = { data: '16/12', hora: '' }
+import { AULA } from './config'
 
 /* =========================================================
    HEADLINES: / usa a 1, /v2 usa a 2
@@ -145,7 +141,7 @@ const faqs = [
   },
   {
     q: 'O que é o raio-x do ENAP?',
-    a: 'Um material com tudo o que já foi publicado sobre a 1ª prova: portarias, regras, disciplinas, carreiras e datas, reunido num lugar só. Você recebe ao se inscrever.',
+    a: 'Um material com tudo o que já foi publicado sobre a 1ª prova: portarias, regras, disciplinas, carreiras e datas, reunido num lugar só. Você recebe no WhatsApp logo depois de se inscrever.',
   },
   {
     q: 'A aula é paga?',
@@ -176,7 +172,7 @@ export default function Landing({ variant }: { variant: 1 | 2 }) {
 
             <div className="hero-form" id="inscricao">
               <div className="capture">
-                <LeadForm variant={variant} aulaData={AULA.data} />
+                <LeadForm variant={variant} />
               </div>
             </div>
 
