@@ -401,8 +401,7 @@ footer.site .legal { max-width: 620px; line-height: 1.6; }
 .survey-kicker { font-size: clamp(22px, 3vw, 28px); font-weight: 800; color: var(--ink); letter-spacing: -0.015em; line-height: 1.2; }
 .survey-intro { color: var(--text-2); font-size: 15.5px; margin: 10px auto 0; max-width: 480px; }
 .survey-bar { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 22px; }
-.survey-bar span { display: block; height: 100%; border-radius: inherit; background: var(--grad); transition: width 0.35s ease; }
-.survey-count { font-size: 12.5px; font-weight: 700; color: var(--text-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 10px; }
+.survey-bar span { display: block; height: 100%; border-radius: inherit; background: var(--grad); transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 
 .survey-card {
   margin-top: 18px; background: var(--card); border: 1px solid var(--border);
@@ -430,10 +429,6 @@ footer.site .legal { max-width: 620px; line-height: 1.6; }
   padding: 13px 16px; outline: none;
 }
 .survey-text:focus { border-color: var(--roxo); box-shadow: 0 0 0 3px var(--roxo-soft); }
-.survey-skip {
-  display: block; margin: 12px auto 0; background: none; border: none; cursor: pointer;
-  font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--text-2); text-decoration: underline;
-}
 .survey-back {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 16px;
   background: none; border: none; cursor: pointer;

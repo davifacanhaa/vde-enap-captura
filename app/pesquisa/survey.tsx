@@ -26,7 +26,9 @@ export default function Survey() {
   const total = visible.length + pending + 1 // +1 = pergunta aberta
   const isOpenStep = step >= visible.length
   const current = visible[step]
-  const progress = Math.round((step / total) * 100)
+  // Barra com ease-out: anda rápido no começo e desacelera no fim (sem mostrar contagem)
+  const ratio = step / total
+  const progress = Math.max(8, Math.round((1 - Math.pow(1 - ratio, 2)) * 100))
 
   function choose(opt: string) {
     const next = { ...answers, [current.id]: opt }
@@ -38,12 +40,12 @@ export default function Survey() {
     window.scrollTo({ top: 0 })
   }
 
-  async function finish(skipOpen: boolean) {
+  async function finish() {
     if (!lead) return
     setSending(true)
     const respostas: Record<string, string> = {}
     for (const q of QUESTIONS) if (answers[q.id]) respostas[q.q] = answers[q.id]
-    if (!skipOpen && open.trim()) respostas[OPEN_QUESTION] = open.trim()
+    if (open.trim()) respostas[OPEN_QUESTION] = open.trim()
     try {
       await postLead({ etapa: 'pesquisa', ...lead, ...respostas })
     } catch {
@@ -68,7 +70,6 @@ export default function Survey() {
           </p>
         )}
         <div className="survey-bar" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
-        <p className="survey-count">{Math.min(step + 1, total)} de {total}</p>
       </div>
 
       <div className="survey-card" key={step}>
@@ -100,14 +101,9 @@ export default function Survey() {
               placeholder="Ex.: como montar o cronograma até a prova"
               maxLength={600}
             />
-            <button type="button" className="btn btn-primary btn-block btn-upper" disabled={sending} onClick={() => finish(false)}>
+            <button type="button" className="btn btn-primary btn-block btn-upper" disabled={sending} onClick={finish}>
               {sending ? 'Enviando...' : 'Enviar respostas'}
             </button>
-            {!open.trim() && (
-              <button type="button" className="survey-skip" disabled={sending} onClick={() => finish(true)}>
-                Pular e finalizar
-              </button>
-            )}
           </>
         )}
       </div>
